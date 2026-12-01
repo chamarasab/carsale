@@ -127,6 +127,11 @@ function gridUrl(id: mongo.ObjectId) {
   return `https://api.example.com/images/gridfs/${id.toHexString()}/car.jpg`;
 }
 
+function relativeDate(daysOffset: number) {
+  const date = new Date(Date.now() + daysOffset * 86_400_000);
+  return date.toISOString().slice(0, 10);
+}
+
 test('removes expired scraped cars before adding a new image when over budget', async (t) => {
   const expiredImgId = new mongo.ObjectId();
   const activeImgId = new mongo.ObjectId();
@@ -136,8 +141,8 @@ test('removes expired scraped cars before adding a new image when over budget', 
   const { service, cars, files, deletedFileIds } = createMediaHarness({
     maxBytes: 500,
     cars: [
-      { _id: expiredCarId, source: 'A-Automarket', auctionDate: '2026-11-20', images: [gridUrl(expiredImgId)] },
-      { _id: activeCarId, source: 'A-Automarket', auctionDate: '2026-11-30', images: [gridUrl(activeImgId)] },
+      { _id: expiredCarId, source: 'A-Automarket', auctionDate: relativeDate(-5), images: [gridUrl(expiredImgId)] },
+      { _id: activeCarId, source: 'A-Automarket', auctionDate: relativeDate(5), images: [gridUrl(activeImgId)] },
     ],
     files: [
       { _id: expiredImgId, length: 300, uploadDate: new Date('2026-11-20T00:00:00Z') },
@@ -171,9 +176,9 @@ test('prunes oldest active scraped cars after expired cars while preserving manu
   const { service, cars, files, deletedFileIds } = createMediaHarness({
     maxBytes: 500,
     cars: [
-      { _id: manualCarId, source: 'Manual', auctionDate: '2026-11-01', images: [gridUrl(manualImg)] },
-      { _id: newerCarId, source: 'A-Automarket', auctionDate: '2026-12-05', images: [gridUrl(newerScrapedImg)] },
-      { _id: olderCarId, source: 'A-Automarket', auctionDate: '2026-12-01', images: [gridUrl(olderScrapedImg)] },
+      { _id: manualCarId, source: 'Manual', auctionDate: relativeDate(-20), images: [gridUrl(manualImg)] },
+      { _id: newerCarId, source: 'A-Automarket', auctionDate: relativeDate(10), images: [gridUrl(newerScrapedImg)] },
+      { _id: olderCarId, source: 'A-Automarket', auctionDate: relativeDate(2), images: [gridUrl(olderScrapedImg)] },
     ],
     handovers: [{ imageUrl: gridUrl(handoverImg) }],
     files: [
