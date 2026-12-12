@@ -32,12 +32,12 @@ export default async function Home({
           <div className="max-w-4xl text-white">
             <Image
               alt="Genuine Automobiles"
-              className="mb-3 h-auto w-44 max-w-full object-contain sm:mb-4 sm:w-60 lg:w-64"
-              height={259}
+              className="mb-3 h-auto w-32 max-w-full object-contain sm:mb-4 sm:w-40 lg:w-44"
+              height={512}
               priority
-              sizes="(min-width: 640px) 288px, 208px"
+              sizes="(min-width: 1024px) 176px, (min-width: 640px) 160px, 128px"
               src="/genuine-automobiles-logo-transparent.png"
-              width={605}
+              width={512}
             />
             <p className="mb-3 inline-flex border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-wide text-white/84 backdrop-blur sm:py-2 sm:text-xs">
               Genuine quality, real wins

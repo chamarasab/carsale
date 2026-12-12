@@ -38,11 +38,11 @@ export function Nav({ active }: { active?: NavSection }) {
         <Link href="/home" className="flex items-center gap-3">
           <Image
             alt="Genuine Automobiles"
-            className="h-9 w-auto max-w-[150px] object-contain sm:h-11 sm:max-w-[220px]"
-            height={259}
-            sizes="(min-width: 640px) 220px, 150px"
+            className="h-10 w-10 object-contain sm:h-12 sm:w-12"
+            height={512}
+            sizes="(min-width: 640px) 48px, 40px"
             src="/genuine-automobiles-logo-transparent.png"
-            width={605}
+            width={512}
           />
           <span className="hidden text-xs font-semibold text-white/55 xl:block">
             日本車 · Your Japan-to-Sri Lanka car journey
