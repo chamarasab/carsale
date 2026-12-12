@@ -69,7 +69,7 @@ const emptyCategory: VehicleCategoryInput = {
   maker: 'Suzuki',
   model: 'Wagon R',
   grades: ['Hybrid FX-S'],
-  yearFrom: 2023,
+  yearFrom: 2024,
   yearTo: 2026,
   bodyType: 'Kei hatchback',
   vehicleType: 'Car',

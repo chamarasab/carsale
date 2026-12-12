@@ -102,7 +102,7 @@ export default function AdminScraperPage() {
     model: 'Roomy',
     lotId: '',
     auctionGrade: '',
-    yearFrom: 2023,
+    yearFrom: 2024,
     yearTo: new Date().getFullYear(),
     listSize: 5,
   });

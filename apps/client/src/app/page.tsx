@@ -47,17 +47,17 @@ export default async function Home({
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/78 sm:mt-4 sm:text-base sm:leading-7">
               <span className="sm:hidden">
-                Explore current 2023+ Japan auction cars with their grade, mileage, and auction price.
+                Explore current 2024+ Japan auction cars with their grade, mileage, and auction price.
               </span>
               <span className="hidden sm:inline">
-                A car is one of life&apos;s biggest dreams. Explore practical 2023+ models from Japan with the auction
+                A car is one of life&apos;s biggest dreams. Explore practical 2024+ models from Japan with the auction
                 price, shipping, taxes, clearance, and local delivery brought together before you decide.
               </span>
             </p>
             <div className="mt-4 grid max-w-2xl grid-cols-3 gap-3 border-y border-white/14 py-3 text-white sm:mt-5 sm:flex sm:py-4">
               {[
                 [String(cars.length), 'live listings'],
-                ['2023+', 'newer models'],
+                ['2024+', 'newer models'],
                 ['JP to LK', 'one clear path'],
               ].map(([value, label]) => (
                 <div className="sm:min-w-36" key={label}>

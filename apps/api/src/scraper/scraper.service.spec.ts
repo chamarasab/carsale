@@ -179,7 +179,7 @@ test('treats a missing or invalid scheduled run as immediately due', () => {
 
 test('uses A-Automarket searches for the scheduled batch', () => {
   assert.equal(DEFAULT_AUTOMARKET_JOBS.length, 17);
-  assert.ok(DEFAULT_AUTOMARKET_JOBS.every((job) => job.yearFrom === 2023));
+  assert.ok(DEFAULT_AUTOMARKET_JOBS.every((job) => job.yearFrom === 2024));
   assert.ok(DEFAULT_AUTOMARKET_JOBS.every((job) => (job.listSize ?? 0) >= 1 && (job.listSize ?? 0) <= 10));
   assert.ok(DEFAULT_AUTOMARKET_JOBS.some((job) => job.maker === 'Mercedes Benz' && job.model === ''));
   assert.ok(DEFAULT_AUTOMARKET_JOBS.some((job) => job.maker === 'Land Rover' && job.model === ''));
