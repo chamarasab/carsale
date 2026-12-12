@@ -2,13 +2,21 @@ import { CalendarDays, Gauge, JapaneseYen, MapPin, ShieldCheck } from 'lucide-re
 import Link from 'next/link';
 import { CarPhoto, firstVehiclePhoto } from '@/components/car-photo';
 import { auctionGradeDescription } from '@/lib/auction-grades';
-import { compactNumber, formatAuctionDate, jpy } from '@/lib/format';
+import { compactNumber, formatAuctionDate, jpy, lkr } from '@/lib/format';
+import { inventoryMarket } from '@/lib/inventory-market';
 import { CarSummary } from '@/lib/types';
 
 export function CarCard({ car }: { car: CarSummary }) {
   const thumbnail = firstVehiclePhoto(car.images);
-  const showAuctionDate = car.status === 'available';
-  const cardBadge = showAuctionDate ? formatAuctionDate(car.auctionDate) : car.status;
+  const isLocalStock = inventoryMarket(car) === 'sri-lanka';
+  const showAuctionDate = !isLocalStock && car.status === 'available';
+  const cardBadge = isLocalStock
+    ? car.status === 'available'
+      ? 'Sri Lanka'
+      : car.status
+    : showAuctionDate
+      ? formatAuctionDate(car.auctionDate)
+      : car.status;
 
   return (
     <Link
@@ -25,9 +33,9 @@ export function CarCard({ car }: { car: CarSummary }) {
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/72 to-transparent sm:h-24" />
         <div
           className="bg-brand-gradient-inverse absolute left-2 top-2 rounded-panel px-2 py-1 text-[10px] font-black uppercase text-white shadow sm:left-3 sm:top-3 sm:px-3 sm:text-xs"
-          title={auctionGradeDescription(car.auctionGrade)}
+          title={isLocalStock ? 'Sri Lanka local stock' : auctionGradeDescription(car.auctionGrade)}
         >
-          Grade {car.auctionGrade}
+          {isLocalStock ? 'Local stock' : `Grade ${car.auctionGrade}`}
         </div>
         <div
           className="bg-brand-gradient absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-panel px-2 py-1 text-[9px] font-black uppercase text-white shadow sm:bottom-3 sm:right-3 sm:px-3 sm:text-xs"
@@ -63,10 +71,15 @@ export function CarCard({ car }: { car: CarSummary }) {
         </div>
         <div className="mt-2 border-t border-line pt-2 sm:mt-0 sm:rounded-panel sm:border-l-4 sm:border-t-0 sm:border-brass sm:bg-jdm-panel sm:p-4 sm:text-white">
           <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-muted sm:gap-2 sm:text-xs sm:tracking-wide sm:text-white/65">
-            <JapaneseYen size={14} /> Japan auction price
+            {!isLocalStock ? <JapaneseYen size={14} /> : null}
+            {isLocalStock ? 'Sri Lanka price' : 'Japan auction price'}
           </p>
           <p className="mt-0.5 truncate text-lg font-black text-signal sm:mt-1 sm:text-2xl sm:text-white">
-            {jpy(car.cost.auctionPriceJpy)}
+            {isLocalStock
+              ? car.cost.totalLkr > 0
+                ? lkr(car.cost.totalLkr)
+                : 'Price on inquiry'
+              : jpy(car.cost.auctionPriceJpy)}
           </p>
         </div>
       </div>

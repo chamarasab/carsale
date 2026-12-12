@@ -61,7 +61,7 @@ export class CarsService {
     const cars = await this.carModel
       .find(filter)
       .select(
-        'title maker model vehicleGrade year mileageKm fuelType transmission auctionGrade location auctionDate source images cost.auctionPriceJpy status createdBy createdAt',
+        'title maker model vehicleGrade year mileageKm fuelType transmission auctionGrade location auctionDate source images cost.auctionPriceJpy cost.totalLkr status createdBy createdAt',
       )
       .slice('images', 3)
       .sort({ createdAt: -1 })
@@ -285,6 +285,7 @@ export class CarsService {
     const cars = await this.carModel.find().lean();
 
     for (const car of cars) {
+      if (car.source === 'Local Stock') continue;
       const websiteCost = await this.websiteValuesService.applyToCost(
         car,
         this.migrateLegacyRoomyCost(car.cost),
@@ -314,6 +315,26 @@ export class CarsService {
     }
 
     const identity = { ...existing, ...normalizedDto };
+    if (identity.source === 'Local Stock') {
+      return {
+        ...normalizedDto,
+        cost: {
+          ...rawCost,
+          auctionPriceJpy: 0,
+          exchangeRateLkr: 0,
+          auctionPriceLkr: 0,
+          shippingLkr: 0,
+          insuranceLkr: 0,
+          importDutyLkr: 0,
+          vatLkr: 0,
+          portHandlingLkr: 0,
+          localTransportLkr: 0,
+          serviceFeeLkr: 0,
+          totalLkr: Number((rawCost as { totalLkr?: number }).totalLkr ?? 0),
+        },
+      };
+    }
+
     const websiteCost = await this.websiteValuesService.applyToCost(
       identity,
       this.migrateLegacyRoomyCost(rawCost as CreateCarDto['cost']),

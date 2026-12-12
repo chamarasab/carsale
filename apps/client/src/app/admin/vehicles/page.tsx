@@ -59,6 +59,7 @@ type CarForm = {
   importerCommissionLkr: string;
   depositLkr: string;
   localTransportLkr: string;
+  totalLkr: string;
   status: 'available' | 'reserved' | 'sold';
   published: boolean;
 };
@@ -120,6 +121,7 @@ const initialCarForm: CarForm = {
   importerCommissionLkr: '220000',
   depositLkr: '100000',
   localTransportLkr: '80000',
+  totalLkr: '',
   status: 'available',
   published: true,
 };
@@ -190,10 +192,11 @@ export default function AdminVehiclesPage() {
   const isAdmin = session?.user.role === 'ADMIN';
 
   useEffect(() => {
+    if (!isAdmin) return;
     getVehicleCategories()
       .then(setCategories)
       .catch(() => setMessage('Could not load vehicle categories.'));
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!session?.accessToken) return;
@@ -304,56 +307,96 @@ export default function AdminVehiclesPage() {
       const images = carForm.image
         .split(',')
         .map((image) => image.trim())
-        .filter(Boolean);
+        .filter((image) => Boolean(image) && (isAdmin || image !== '/blank-car-logo.svg'));
 
-      const payload = {
-        title: carForm.title,
-        maker: carForm.maker,
-        model: carForm.model,
-        modelCode: carForm.modelCode || undefined,
-        vehicleGrade: carForm.vehicleGrade || undefined,
-        categoryId: carForm.categoryId || undefined,
-        categoryMeaning: carForm.categoryMeaning || undefined,
-        year: Number(carForm.year),
-        mileageKm: Number(carForm.mileageKm),
-        fuelType: carForm.fuelType,
-        transmission: carForm.transmission,
-        auctionGrade: carForm.auctionGrade,
-        chassisCode: carForm.chassisCode,
-        location: carForm.location,
-        auctionDate: carForm.auctionDate || undefined,
-        source: 'Japan Auction',
-        sourceUrl: carForm.sourceUrl || undefined,
-        images: images.length ? images : ['/blank-car-logo.svg'],
-        features: carForm.features
-          .split(',')
-          .map((feature) => feature.trim())
-          .filter(Boolean),
-        cost: {
-          auctionPriceJpy: Number(carForm.auctionPriceJpy),
-          exchangeRateLkr: Number(carForm.exchangeRateLkr),
-          yellowBookValueJpy: optionalNumber(carForm.yellowBookValueJpy),
-          freightJpy: optionalNumber(carForm.freightJpy),
-          insuranceJpy: optionalNumber(carForm.insuranceJpy),
-          vehicleType: carForm.vehicleType,
-          fuelType: carForm.fuelType,
-          engineCapacity: optionalNumber(carForm.engineCapacity),
-          manufactureYear: Number(carForm.year),
-          depreciationRate: optionalNumber(carForm.depreciationRate),
-          exciseRatePerUnitLkr: optionalNumber(carForm.exciseRatePerUnitLkr),
-          exciseDutyLkr: optionalNumber(carForm.exciseDutyLkr),
-          luxuryThresholdLkr: optionalNumber(carForm.luxuryThresholdLkr),
-          luxuryRate: optionalNumber(carForm.luxuryRate),
-          bankChargesLkr: optionalNumber(carForm.bankChargesLkr),
-          clearingChargesLkr: optionalNumber(carForm.clearingChargesLkr),
-          supplierCommissionLkr: optionalNumber(carForm.supplierCommissionLkr),
-          importerCommissionLkr: optionalNumber(carForm.importerCommissionLkr),
-          depositLkr: optionalNumber(carForm.depositLkr),
-          localTransportLkr: optionalNumber(carForm.localTransportLkr),
-        },
-        status: carForm.status,
-        published: isAdmin ? carForm.published : false,
-      };
+      if (!isAdmin && images.length === 0) {
+        setMessage('Please upload at least one vehicle image.');
+        setSavingCar(false);
+        return;
+      }
+
+      const resolvedTitle =
+        carForm.title.trim() || `${carForm.year} ${carForm.maker} ${carForm.model} ${carForm.vehicleGrade}`.trim();
+
+      const payload = isAdmin
+        ? {
+            title: resolvedTitle,
+            maker: carForm.maker,
+            model: carForm.model,
+            modelCode: carForm.modelCode || undefined,
+            vehicleGrade: carForm.vehicleGrade || undefined,
+            categoryId: carForm.categoryId || undefined,
+            categoryMeaning: carForm.categoryMeaning || undefined,
+            year: Number(carForm.year),
+            mileageKm: Number(carForm.mileageKm),
+            fuelType: carForm.fuelType,
+            transmission: carForm.transmission,
+            auctionGrade: carForm.auctionGrade,
+            chassisCode: carForm.chassisCode,
+            location: carForm.location,
+            auctionDate: carForm.auctionDate || undefined,
+            source: 'Japan Auction',
+            sourceUrl: carForm.sourceUrl || undefined,
+            images: images.length ? images : ['/blank-car-logo.svg'],
+            features: carForm.features
+              .split(',')
+              .map((feature) => feature.trim())
+              .filter(Boolean),
+            cost: {
+              auctionPriceJpy: Number(carForm.auctionPriceJpy),
+              exchangeRateLkr: Number(carForm.exchangeRateLkr),
+              yellowBookValueJpy: optionalNumber(carForm.yellowBookValueJpy),
+              freightJpy: optionalNumber(carForm.freightJpy),
+              insuranceJpy: optionalNumber(carForm.insuranceJpy),
+              vehicleType: carForm.vehicleType,
+              fuelType: carForm.fuelType,
+              engineCapacity: optionalNumber(carForm.engineCapacity),
+              manufactureYear: Number(carForm.year),
+              depreciationRate: optionalNumber(carForm.depreciationRate),
+              exciseRatePerUnitLkr: optionalNumber(carForm.exciseRatePerUnitLkr),
+              exciseDutyLkr: optionalNumber(carForm.exciseDutyLkr),
+              luxuryThresholdLkr: optionalNumber(carForm.luxuryThresholdLkr),
+              luxuryRate: optionalNumber(carForm.luxuryRate),
+              bankChargesLkr: optionalNumber(carForm.bankChargesLkr),
+              clearingChargesLkr: optionalNumber(carForm.clearingChargesLkr),
+              supplierCommissionLkr: optionalNumber(carForm.supplierCommissionLkr),
+              importerCommissionLkr: optionalNumber(carForm.importerCommissionLkr),
+              depositLkr: optionalNumber(carForm.depositLkr),
+              localTransportLkr: optionalNumber(carForm.localTransportLkr),
+            },
+            status: carForm.status,
+            published: carForm.published,
+          }
+        : {
+            title: resolvedTitle,
+            maker: carForm.maker.trim(),
+            model: carForm.model.trim(),
+            vehicleGrade: carForm.vehicleGrade.trim(),
+            year: Number(carForm.year),
+            mileageKm: Number(carForm.mileageKm),
+            fuelType: carForm.fuelType.trim(),
+            transmission: carForm.transmission.trim(),
+            auctionGrade: '4',
+            chassisCode: 'N/A',
+            location: carForm.location.trim() || 'Sri Lanka',
+            source: 'Local Stock',
+            images,
+            features: carForm.features
+              .split(',')
+              .map((feature) => feature.trim())
+              .filter(Boolean),
+            cost: {
+              auctionPriceJpy: 0,
+              exchangeRateLkr: 0,
+              vehicleType: carForm.vehicleType || 'Car',
+              fuelType: carForm.fuelType.trim(),
+              engineCapacity: Number(carForm.engineCapacity),
+              manufactureYear: Number(carForm.year),
+              totalLkr: optionalNumber(carForm.totalLkr) ?? 0,
+            },
+            status: carForm.status,
+            published: false,
+          };
       const saved = editingCarId
         ? await updateCarAdvertisement(editingCarId, payload, session.accessToken)
         : await createCarAdvertisement(payload, session.accessToken);
@@ -464,6 +507,7 @@ export default function AdminVehiclesPage() {
       importerCommissionLkr: numberInput(car.cost.importerCommissionLkr),
       depositLkr: numberInput(car.cost.depositLkr),
       localTransportLkr: numberInput(car.cost.localTransportLkr),
+      totalLkr: numberInput(car.cost.totalLkr),
       status: car.status,
       published: car.published ?? false,
     });
@@ -487,7 +531,13 @@ export default function AdminVehiclesPage() {
       const uploaded = await uploadCarImages(Array.from(files), session.accessToken);
       setCarForm((current) => ({
         ...current,
-        image: [...current.image.split(',').map((item) => item.trim()).filter(Boolean), ...uploaded].join(', '),
+        image: [
+          ...current.image
+            .split(',')
+            .map((item) => item.trim())
+            .filter((item) => Boolean(item) && (isAdmin || item !== '/blank-car-logo.svg')),
+          ...uploaded,
+        ].join(', '),
       }));
       setMessage(`Uploaded and optimized ${uploaded.length} image${uploaded.length === 1 ? '' : 's'}.`);
     } catch {
@@ -503,31 +553,37 @@ export default function AdminVehiclesPage() {
       <section className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-12 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
           <div>
-            <p className="text-sm font-semibold text-signal">管理 · Admin</p>
+            <p className="text-sm font-semibold text-signal">{isAdmin ? '管理 · Admin' : 'Local stock · Sri Lanka'}</p>
             <h1 className="mt-2 max-w-3xl text-5xl font-semibold tracking-normal text-foreground sm:text-6xl">
-              Vehicle advertisements.
+              {isAdmin ? 'Vehicle advertisements.' : 'Post your vehicle.'}
             </h1>
             <p className="mt-4 max-w-3xl text-xl font-semibold leading-8 text-muted">
-              Create auction listings, review user submissions, and publish approved Genuine Automobiles listings to the public
-              dashboard.
+              {isAdmin
+                ? 'Create auction listings, review user submissions, and publish approved Genuine Automobiles listings to the public dashboard.'
+                : 'Submit a Sri Lanka local stock advertisement (brand new, reconditioned, or used) for admin approval.'}
             </p>
           </div>
           {isAdmin ? <Link className={secondaryButtonClass} href="/admin/settings">Tax settings</Link> : null}
         </div>
       </section>
 
-      <section className="mx-auto mt-8 grid max-w-7xl gap-6 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:px-8">
+      <section
+        className={`mx-auto mt-8 grid gap-6 px-4 pb-12 sm:px-6 lg:px-8 ${
+          isAdmin ? 'max-w-7xl lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]' : 'max-w-5xl'
+        }`}
+      >
         {status !== 'authenticated' ? (
-          <div className={`${panelClass} lg:col-span-2`}>
-            <h2 className="text-2xl font-semibold text-foreground">Admin login required</h2>
-            <p className="mt-2 text-sm font-medium text-muted">Sign in before saving categories or advertisements.</p>
+          <div className={`${panelClass} ${isAdmin ? 'lg:col-span-2' : ''}`}>
+            <h2 className="text-2xl font-semibold text-foreground">{isAdmin ? 'Admin login required' : 'Login required'}</h2>
+            <p className="mt-2 text-sm font-medium text-muted">Sign in before saving advertisements.</p>
           </div>
         ) : null}
 
-        <aside
-          className="flex min-h-0 min-w-0 flex-col gap-6 self-start lg:overflow-hidden"
-          style={desktopColumnHeight ? { height: `${desktopColumnHeight}px` } : undefined}
-        >
+        {isAdmin ? (
+          <aside
+            className="flex min-h-0 min-w-0 flex-col gap-6 self-start lg:overflow-hidden"
+            style={desktopColumnHeight ? { height: `${desktopColumnHeight}px` } : undefined}
+          >
           {isAdmin ? <form className={panelClass} onSubmit={onCategorySubmit}>
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-panel bg-signal/12">
@@ -651,9 +707,10 @@ export default function AdminVehiclesPage() {
             </div>
           </div>
         </aside>
+        ) : null}
 
         <div
-          className={`min-w-0 space-y-6 self-start ${isAdmin ? '' : 'lg:pt-8'}`}
+          className="min-w-0 space-y-6 self-start"
           ref={rightColumnRef}
         >
           {status === 'authenticated' ? (
@@ -711,88 +768,129 @@ export default function AdminVehiclesPage() {
               <CarFront className="text-signal" size={22} />
             </span>
             <div>
-              <p className="text-sm font-semibold text-muted">Auction listing</p>
+              <p className="text-sm font-semibold text-muted">{isAdmin ? 'Auction listing' : 'Sri Lanka local stock'}</p>
               <h2 className="text-3xl font-semibold text-foreground">
-                {editingCarId ? 'Edit vehicle advertisement' : 'Add vehicle advertisement'}
+                {editingCarId
+                  ? 'Edit vehicle advertisement'
+                  : isAdmin
+                    ? 'Add vehicle advertisement'
+                    : 'Add local vehicle advertisement'}
               </h2>
             </div>
           </div>
 
           <div className="mt-5 grid gap-4">
-            <label className={labelClass}>
-              Apply model-code category
-              <select className={inputClass} value={carForm.categoryId} onChange={(event) => applyCategory(event.target.value)}>
-                <option value="">Select category</option>
-                {activeCategories.map((category) => (
-                  <option key={category._id} value={category._id}>
-                    {category.code} - {category.meaning}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="grid gap-4 md:grid-cols-3">
-              <label className={`${labelClass} md:col-span-2`}>
-                Title
-                <input className={inputClass} required value={carForm.title} onChange={(event) => setCarForm({ ...carForm, title: event.target.value })} />
-              </label>
+            {isAdmin ? (
               <label className={labelClass}>
-                Model code
-                <input className={inputClass} value={carForm.modelCode} onChange={(event) => setCarForm({ ...carForm, modelCode: event.target.value.toUpperCase() })} />
-              </label>
-              <label className={labelClass}>
-                Maker
-                <input className={inputClass} required value={carForm.maker} onChange={(event) => setCarForm({ ...carForm, maker: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Model
-                <input className={inputClass} required value={carForm.model} onChange={(event) => setCarForm({ ...carForm, model: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Vehicle grade / trim
-                <input className={inputClass} value={carForm.vehicleGrade} onChange={(event) => setCarForm({ ...carForm, vehicleGrade: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Year
-                <input className={inputClass} min="1980" required type="number" value={carForm.year} onChange={(event) => setCarForm({ ...carForm, year: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Mileage km
-                <input className={inputClass} min="0" required type="number" value={carForm.mileageKm} onChange={(event) => setCarForm({ ...carForm, mileageKm: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Fuel
-                <input className={inputClass} required value={carForm.fuelType} onChange={(event) => setCarForm({ ...carForm, fuelType: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Transmission
-                <input className={inputClass} required value={carForm.transmission} onChange={(event) => setCarForm({ ...carForm, transmission: event.target.value })} />
-              </label>
-              <label className={labelClass}>
-                Auction condition grade
-                <select className={inputClass} required value={carForm.auctionGrade} onChange={(event) => setCarForm({ ...carForm, auctionGrade: event.target.value })}>
-                  {AUCTION_GRADE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>{option.value} - {option.description}</option>
+                Apply model-code category
+                <select className={inputClass} value={carForm.categoryId} onChange={(event) => applyCategory(event.target.value)}>
+                  <option value="">Select category</option>
+                  {activeCategories.map((category) => (
+                    <option key={category._id} value={category._id}>
+                      {category.code} - {category.meaning}
+                    </option>
                   ))}
                 </select>
               </label>
+            ) : null}
+
+            <div className="grid gap-4 md:grid-cols-3">
+              <label className={`${labelClass} ${isAdmin ? 'md:col-span-2' : 'md:col-span-3'}`}>
+                {isAdmin ? 'Title' : 'Title (optional — auto-filled if blank)'}
+                <input
+                  className={inputClass}
+                  placeholder={isAdmin ? undefined : 'e.g. 2022 Toyota Aqua G'}
+                  required={isAdmin}
+                  value={carForm.title}
+                  onChange={(event) => setCarForm({ ...carForm, title: event.target.value })}
+                />
+              </label>
+              {isAdmin ? (
+                <label className={labelClass}>
+                  Model code
+                  <input className={inputClass} value={carForm.modelCode} onChange={(event) => setCarForm({ ...carForm, modelCode: event.target.value.toUpperCase() })} />
+                </label>
+              ) : null}
               <label className={labelClass}>
-                Chassis code
-                <input className={inputClass} required value={carForm.chassisCode} onChange={(event) => setCarForm({ ...carForm, chassisCode: event.target.value.toUpperCase() })} />
+                Maker *
+                <input className={inputClass} placeholder="e.g. Toyota" required value={carForm.maker} onChange={(event) => setCarForm({ ...carForm, maker: event.target.value })} />
               </label>
               <label className={labelClass}>
-                Auction location
-                <input className={inputClass} required value={carForm.location} onChange={(event) => setCarForm({ ...carForm, location: event.target.value })} />
+                Model *
+                <input className={inputClass} placeholder="e.g. Aqua" required value={carForm.model} onChange={(event) => setCarForm({ ...carForm, model: event.target.value })} />
               </label>
               <label className={labelClass}>
-                Auction date
-                <input className={inputClass} placeholder="YYYY-MM-DD" value={carForm.auctionDate} onChange={(event) => setCarForm({ ...carForm, auctionDate: event.target.value })} />
+                Trim / Grade {!isAdmin ? '*' : ''}
+                <input className={inputClass} placeholder="e.g. G / Z / Hybrid FX" required={!isAdmin} value={carForm.vehicleGrade} onChange={(event) => setCarForm({ ...carForm, vehicleGrade: event.target.value })} />
               </label>
+              <label className={labelClass}>
+                Year *
+                <input className={inputClass} min="1980" required type="number" value={carForm.year} onChange={(event) => setCarForm({ ...carForm, year: event.target.value })} />
+              </label>
+              <label className={labelClass}>
+                Mileage km *
+                <input className={inputClass} min="0" required type="number" value={carForm.mileageKm} onChange={(event) => setCarForm({ ...carForm, mileageKm: event.target.value })} />
+              </label>
+              <label className={labelClass}>
+                Fuel type *
+                <input className={inputClass} placeholder="e.g. Petrol, Hybrid, Diesel" required value={carForm.fuelType} onChange={(event) => setCarForm({ ...carForm, fuelType: event.target.value })} />
+              </label>
+              <label className={labelClass}>
+                Transmission *
+                <input className={inputClass} placeholder="e.g. Automatic, CVT, Manual" required value={carForm.transmission} onChange={(event) => setCarForm({ ...carForm, transmission: event.target.value })} />
+              </label>
+              {!isAdmin ? (
+                <label className={labelClass}>
+                  Engine capacity (CC) *
+                  <input className={inputClass} min="1" placeholder="e.g. 1500" required type="number" value={carForm.engineCapacity} onChange={(event) => setCarForm({ ...carForm, engineCapacity: event.target.value })} />
+                </label>
+              ) : null}
+              {!isAdmin ? (
+                <label className={labelClass}>
+                  Asking price (LKR, optional)
+                  <input className={inputClass} min="0" placeholder="e.g. 11850000" type="number" value={carForm.totalLkr} onChange={(event) => setCarForm({ ...carForm, totalLkr: event.target.value })} />
+                </label>
+              ) : null}
+              {!isAdmin ? (
+                <label className={labelClass}>
+                  Location (Sri Lanka)
+                  <input
+                    className={inputClass}
+                    placeholder="e.g. Colombo, Sri Lanka"
+                    value={carForm.location === 'USS Tokyo' ? 'Sri Lanka' : carForm.location}
+                    onChange={(event) => setCarForm({ ...carForm, location: event.target.value })}
+                  />
+                </label>
+              ) : null}
+              {isAdmin ? (
+                <>
+                  <label className={labelClass}>
+                    Auction condition grade
+                    <select className={inputClass} required value={carForm.auctionGrade} onChange={(event) => setCarForm({ ...carForm, auctionGrade: event.target.value })}>
+                      {AUCTION_GRADE_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.value} - {option.description}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelClass}>
+                    Chassis code
+                    <input className={inputClass} required value={carForm.chassisCode} onChange={(event) => setCarForm({ ...carForm, chassisCode: event.target.value.toUpperCase() })} />
+                  </label>
+                  <label className={labelClass}>
+                    Auction location
+                    <input className={inputClass} required value={carForm.location} onChange={(event) => setCarForm({ ...carForm, location: event.target.value })} />
+                  </label>
+                  <label className={labelClass}>
+                    Auction date
+                    <input className={inputClass} placeholder="YYYY-MM-DD" value={carForm.auctionDate} onChange={(event) => setCarForm({ ...carForm, auctionDate: event.target.value })} />
+                  </label>
+                </>
+              ) : null}
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className={`${labelClass} md:col-span-2`}>
-                Browse vehicle images
+                Browse vehicle images {!isAdmin ? '*' : ''}
                 <span className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-panel border border-dashed border-line bg-field px-4 py-5 text-center hover:border-signal">
                   <ImagePlus className="text-signal" size={24} />
                   <span>{uploadingImages ? 'Optimizing and uploading...' : 'Select up to 12 images'}</span>
@@ -809,20 +907,30 @@ export default function AdminVehiclesPage() {
               </label>
               <label className={`${labelClass} md:col-span-2`}>
                 Uploaded image URLs
-                <textarea className={textareaClass} readOnly value={carForm.image} />
+                <textarea
+                  className={textareaClass}
+                  readOnly
+                  value={!isAdmin && carForm.image === '/blank-car-logo.svg' ? '' : carForm.image}
+                />
               </label>
-              <label className={labelClass}>
-                Auction URL
-                <input className={inputClass} value={carForm.sourceUrl} onChange={(event) => setCarForm({ ...carForm, sourceUrl: event.target.value })} />
-              </label>
+              {isAdmin ? (
+                <label className={labelClass}>
+                  Auction URL
+                  <input className={inputClass} value={carForm.sourceUrl} onChange={(event) => setCarForm({ ...carForm, sourceUrl: event.target.value })} />
+                </label>
+              ) : null}
               <label className={`${labelClass} md:col-span-2`}>
                 Features
-                <input className={inputClass} value={carForm.features} onChange={(event) => setCarForm({ ...carForm, features: event.target.value })} />
+                <input
+                  className={inputClass}
+                  value={!isAdmin && carForm.features === initialCarForm.features ? 'Sri Lanka local stock, Ready for inspection' : carForm.features}
+                  onChange={(event) => setCarForm({ ...carForm, features: event.target.value })}
+                />
               </label>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
-              {costNumberFields.map(([field, label]) => (
+              {isAdmin ? costNumberFields.map(([field, label]) => (
                 <label className={labelClass} key={field}>
                   {label}
                   <input
@@ -835,11 +943,13 @@ export default function AdminVehiclesPage() {
                     onChange={(event) => setCarForm({ ...carForm, [field]: event.target.value })}
                   />
                 </label>
-              ))}
-              <label className={labelClass}>
-                Vehicle type
-                <input className={inputClass} value={carForm.vehicleType} onChange={(event) => setCarForm({ ...carForm, vehicleType: event.target.value })} />
-              </label>
+              )) : null}
+              {isAdmin ? (
+                <label className={labelClass}>
+                  Vehicle type
+                  <input className={inputClass} value={carForm.vehicleType} onChange={(event) => setCarForm({ ...carForm, vehicleType: event.target.value })} />
+                </label>
+              ) : null}
               <label className={labelClass}>
                 Status
                 <select className={inputClass} value={carForm.status} onChange={(event) => setCarForm({ ...carForm, status: event.target.value as CarForm['status'] })}>

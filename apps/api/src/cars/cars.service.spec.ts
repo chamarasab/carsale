@@ -94,3 +94,64 @@ test('imports and recalculates an auction car without a manufacturer value while
   assert.equal(stored!.cost.auctionPriceJpy, 125000);
   assert.equal(missingReferences, 2);
 });
+
+test('stores local stock user advertisements without Japan import duty calculation', async () => {
+  let stored: (Car & { _id: string }) | undefined;
+  let updatedCount = 0;
+  const websiteValues = new WebsiteValuesService(
+    { find: () => ({ sort: () => ({ lean: async () => [] }) }) } as never,
+    { findOne: () => ({ lean: async () => null }), updateOne: async () => undefined } as never,
+  );
+  const service = new CarsService(
+    {
+      create: async (car: Car) => { stored = { ...car, _id: '507f1f77bcf86cd799439012' }; return stored; },
+      find: () => ({ lean: async () => [stored] }),
+      findByIdAndUpdate: async () => { updatedCount += 1; return stored; },
+    } as never,
+    {
+      getTaxSettings: async () => ({}),
+      getJpyToLkrRate: async () => ({ rate: 2.1, date: '2026-12-12', source: 'test', provider: 'test' }),
+    } as never,
+    { get: () => undefined } as never,
+    {} as never,
+    websiteValues,
+  );
+
+  const created = await service.create(
+    {
+      title: '2022 Toyota Aqua G',
+      maker: 'Toyota',
+      model: 'Aqua',
+      vehicleGrade: 'G',
+      year: 2022,
+      mileageKm: 32000,
+      fuelType: 'Hybrid',
+      transmission: 'Automatic',
+      auctionGrade: '4',
+      chassisCode: 'N/A',
+      location: 'Colombo, Sri Lanka',
+      source: 'Local Stock',
+      images: ['https://example.com/aqua.webp'],
+      features: ['Sri Lanka local stock'],
+      status: 'available',
+      cost: {
+        auctionPriceJpy: 0,
+        exchangeRateLkr: 0,
+        engineCapacity: 1500,
+        fuelType: 'Hybrid',
+        manufactureYear: 2022,
+        totalLkr: 11850000,
+      },
+    },
+    { id: 'user-1', email: 'seller@example.com', name: 'Seller', role: 'USER' },
+  );
+
+  assert.equal(created.published, false);
+  assert.equal(created.source, 'Local Stock');
+  assert.equal(created.cost.auctionPriceJpy, 0);
+  assert.equal(created.cost.importDutyLkr, 0);
+  assert.equal(created.cost.totalLkr, 11850000);
+
+  await service.recalculateAll();
+  assert.equal(updatedCount, 0);
+});

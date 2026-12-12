@@ -350,6 +350,11 @@ export class CostBreakdownDto {
   @IsNumber()
   @Min(0)
   serviceFeeLkr?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  totalLkr?: number;
 }
 
 export class CreateCarDto {

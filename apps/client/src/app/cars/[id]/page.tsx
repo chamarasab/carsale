@@ -32,9 +32,9 @@ export default async function CarDetail({ params }: { params: Promise<{ id: stri
     );
   }
 
-  const auctionExpired = isPastAuctionDate(car.auctionDate);
-  const gradeDescription = auctionGradeDescription(car.auctionGrade);
   const carMarket = inventoryMarket(car);
+  const auctionExpired = carMarket === 'japan' && isPastAuctionDate(car.auctionDate);
+  const gradeDescription = auctionGradeDescription(car.auctionGrade);
   const vehicleInquiry = {
     title: car.title,
     maker: car.maker,
@@ -183,16 +183,20 @@ export default async function CarDetail({ params }: { params: Promise<{ id: stri
               <p className="text-xs font-black uppercase tracking-wide text-signal">{car.location}</p>
               <h1 className="mt-2 text-4xl font-black leading-tight text-foreground">{car.title}</h1>
               <p className="mt-3 text-sm leading-6 text-muted">
-                {car.year} {car.maker} {car.model}{car.vehicleGrade ? ` ${car.vehicleGrade}` : ''}, {car.mileageKm.toLocaleString()} km, {car.fuelType}, {car.transmission},
-                auction condition grade {car.auctionGrade}.
+                {car.year} {car.maker} {car.model}{car.vehicleGrade ? ` ${car.vehicleGrade}` : ''}, {car.mileageKm.toLocaleString()} km, {car.fuelType}, {car.transmission}
+                {carMarket === 'sri-lanka'
+                  ? `${car.cost.engineCapacity ? `, ${car.cost.engineCapacity} cc` : ''}.`
+                  : `, auction condition grade ${car.auctionGrade}.`}
               </p>
               <div className="mt-5 grid gap-3 border-y border-line py-4 sm:grid-cols-2">
                 <div className="flex items-start gap-3">
                   <CalendarDays className="mt-0.5 shrink-0 text-signal" size={18} />
                   <div>
-                    <p className="text-xs font-black uppercase text-muted">Auction date</p>
+                    <p className="text-xs font-black uppercase text-muted">
+                      {carMarket === 'sri-lanka' ? 'Market' : 'Auction date'}
+                    </p>
                     <p className="mt-1 text-sm font-black text-foreground">
-                      {formatDate(car.auctionDate, 'Not provided')}
+                      {carMarket === 'sri-lanka' ? 'Sri Lanka local stock' : formatDate(car.auctionDate, 'Not provided')}
                     </p>
                   </div>
                 </div>
@@ -207,9 +211,16 @@ export default async function CarDetail({ params }: { params: Promise<{ id: stri
                 </div>
               </div>
               <div className="mt-4 border-l-4 border-signal bg-field p-4">
-                <p className="text-xs font-black uppercase tracking-wide text-muted">Auction condition grade {car.auctionGrade}</p>
-                {gradeDescription ? <p className="mt-1 text-sm font-bold leading-6 text-foreground">{gradeDescription}</p> : null}
+                <p className="text-xs font-black uppercase tracking-wide text-muted">
+                  {carMarket === 'sri-lanka' ? 'Local stock vehicle' : `Auction condition grade ${car.auctionGrade}`}
+                </p>
+                {carMarket === 'japan' && gradeDescription ? (
+                  <p className="mt-1 text-sm font-bold leading-6 text-foreground">{gradeDescription}</p>
+                ) : null}
                 {car.vehicleGrade ? <p className="mt-2 text-xs font-bold text-muted">Vehicle grade / trim: {car.vehicleGrade}</p> : null}
+                {carMarket === 'sri-lanka' && car.cost.engineCapacity ? (
+                  <p className="mt-1 text-xs font-bold text-muted">Engine capacity: {car.cost.engineCapacity} cc</p>
+                ) : null}
               </div>
               {auctionExpired ? (
                 <div className="mt-4 flex items-start gap-3 rounded-panel border border-amber-400/60 bg-amber-400/10 p-4 text-sm text-foreground">
@@ -219,14 +230,27 @@ export default async function CarDetail({ params }: { params: Promise<{ id: stri
               ) : null}
             </div>
             <div className="rounded-panel border-l-4 border-brass bg-jdm-panel p-5 text-white">
-              <p className="text-xs font-black uppercase tracking-wide text-white/70">Average auction price (JPY)</p>
-              <p className="mt-2 text-4xl font-black">{jpy(car.cost.auctionPriceJpy)}</p>
-              <p className="mt-2 text-xs text-white/65">Auction-source average in Japanese yen. Shipping, taxes and import charges are not included.</p>
+              <p className="text-xs font-black uppercase tracking-wide text-white/70">
+                {carMarket === 'sri-lanka' ? 'Sri Lanka price (LKR)' : 'Average auction price (JPY)'}
+              </p>
+              <p className="mt-2 text-4xl font-black">
+                {carMarket === 'sri-lanka'
+                  ? car.cost.totalLkr > 0
+                    ? lkr(car.cost.totalLkr)
+                    : 'Price on inquiry'
+                  : jpy(car.cost.auctionPriceJpy)}
+              </p>
+              <p className="mt-2 text-xs text-white/65">
+                {carMarket === 'sri-lanka'
+                  ? 'Already imported to Sri Lanka. Contact Genuine Automobiles to inspect and confirm final terms.'
+                  : 'Auction-source average in Japanese yen. Shipping, taxes and import charges are not included.'}
+              </p>
             </div>
             <div className="rounded-panel border border-line bg-field p-4 text-sm leading-6 text-muted">
               <p>
-                The Japan auction price shown is an estimate. The actual winning bid can be higher or lower when the
-                vehicle is purchased.
+                {carMarket === 'sri-lanka'
+                  ? 'This vehicle is listed as Sri Lanka local stock. Availability and final terms are confirmed directly with Genuine Automobiles.'
+                  : 'The Japan auction price shown is an estimate. The actual winning bid can be higher or lower when the vehicle is purchased.'}
               </p>
               {showLandedCostCards ? (
                 <p className="mt-2">

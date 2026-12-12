@@ -125,7 +125,7 @@ export type CarSummary = Pick<
   | 'createdBy'
   | 'createdAt'
 > & {
-  cost: Pick<CostBreakdown, 'auctionPriceJpy'>;
+  cost: Pick<CostBreakdown, 'auctionPriceJpy' | 'totalLkr'>;
 };
 
 export type CustomerHandover = {
