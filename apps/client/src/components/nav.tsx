@@ -35,12 +35,12 @@ export function Nav({ active }: { active?: NavSection }) {
   return (
     <header className="relative z-30 border-b border-white/10 bg-jdm-panel text-white shadow-sm md:sticky md:top-0">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/home" className="flex items-center gap-3">
+        <Link href="/home" className="flex shrink-0 items-center gap-3">
           <Image
             alt="Genuine Automobiles"
-            className="h-10 w-10 object-contain sm:h-12 sm:w-12"
+            className="h-11 w-11 shrink-0 object-contain sm:h-12 sm:w-12"
             height={512}
-            sizes="(min-width: 640px) 48px, 40px"
+            sizes="(min-width: 640px) 48px, 44px"
             src="/genuine-automobiles-logo-transparent.png"
             width={512}
           />
