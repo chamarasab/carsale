@@ -2,7 +2,7 @@ import { Car, CarSummary, CustomerHandover } from './types';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'https://carsale-1.onrender.com/api';
 const apiPublicUrl = apiUrl.replace(/\/api\/?$/, '');
-const PUBLIC_API_REVALIDATE_SECONDS = 5 * 60;
+const PUBLIC_API_REVALIDATE_SECONDS = 30;
 const PUBLIC_API_TIMEOUT_MS = 8_000;
 
 function publicApiOptions(revalidate = PUBLIC_API_REVALIDATE_SECONDS): RequestInit & { next: { revalidate: number } } {
@@ -24,7 +24,7 @@ export async function getCars(): Promise<CarSummary[]> {
 
 export async function getCar(id: string): Promise<Car | null> {
   try {
-    const response = await fetch(`${apiUrl}/cars/${id}`, publicApiOptions(60));
+    const response = await fetch(`${apiUrl}/cars/${id}`, publicApiOptions(30));
     if (!response.ok) return null;
     return normalizeCar((await response.json()) as Car);
   } catch {
