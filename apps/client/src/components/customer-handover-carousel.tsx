@@ -10,18 +10,26 @@ const portraitPhotoNumbers = new Set([
   6, 7, 8, 9, 10, 11, 12, 14, 15, 20, 21, 29, 30, 31, 32, 33, 35, 37, 38, 39, 40, 41,
 ]);
 const manuallyCroppedCardPhotos = new Set([7, 12, 14, 40, 41]);
-const bundledHandoverPhotos = Array.from(
-  { length: 41 },
-  (_, index) => ({
+const featuredHandoverAd = {
+  cardSrc: '/customer-handovers/handover-ad-01.webp',
+  id: 'bundled-ad-1',
+  isAd: true,
+  portrait: true,
+};
+const bundledHandoverPhotos = [
+  featuredHandoverAd,
+  ...Array.from({ length: 41 }, (_, index) => ({
     cardSrc: manuallyCroppedCardPhotos.has(index + 1)
       ? `/customer-handovers/handover-${String(index + 1).padStart(2, '0')}-card.webp`
       : `/customer-handovers/handover-${String(index + 1).padStart(2, '0')}.webp`,
-    portrait: portraitPhotoNumbers.has(index + 1),
     id: `bundled-${index + 1}`,
-  }),
-);
+    isAd: false,
+    portrait: portraitPhotoNumbers.has(index + 1),
+  })),
+];
 
 const autoplayDelayMs = 4500;
+const adAutoplayDelayMs = 9000;
 
 export function CustomerHandoverCarousel({
   handovers,
@@ -32,17 +40,21 @@ export function CustomerHandoverCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
-  const handoverPhotos = useMemo(
-    () =>
-      handovers === undefined
-        ? bundledHandoverPhotos
-        : handovers.map((handover) => ({
-            cardSrc: handover.cardImageUrl ?? handover.imageUrl,
-            id: handover._id,
-            portrait: handover.portrait ?? true,
-          })),
-    [handovers],
-  );
+  const handoverPhotos = useMemo(() => {
+    if (handovers === undefined) return bundledHandoverPhotos;
+
+    return handovers.map((handover) => {
+      const cardSrc = handover.cardImageUrl ?? handover.imageUrl;
+      const isAd =
+        handover._id === featuredHandoverAd.id || cardSrc.endsWith('/handover-ad-01.webp');
+      return {
+        cardSrc,
+        id: handover._id,
+        isAd,
+        portrait: handover.portrait ?? true,
+      };
+    });
+  }, [handovers]);
 
   const goToPhoto = useCallback((requestedIndex: number, behavior: ScrollBehavior = 'smooth') => {
     const scroller = scrollerRef.current;
@@ -86,9 +98,10 @@ export function CustomerHandoverCarousel({
   useEffect(() => {
     if (handoverPhotos.length === 0 || paused || interacting) return;
 
-    const timer = window.setTimeout(() => goToPhoto(activeIndex + 1), autoplayDelayMs);
+    const delay = handoverPhotos[activeIndex]?.isAd ? adAutoplayDelayMs : autoplayDelayMs;
+    const timer = window.setTimeout(() => goToPhoto(activeIndex + 1), delay);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, goToPhoto, handoverPhotos.length, interacting, paused]);
+  }, [activeIndex, goToPhoto, handoverPhotos, interacting, paused]);
 
   if (handoverPhotos.length === 0) return null;
 
@@ -164,19 +177,28 @@ export function CustomerHandoverCarousel({
           ref={scrollerRef}
           role="region"
         >
-          {handoverPhotos.map(({ cardSrc, id, portrait }, index) => (
+          {handoverPhotos.map(({ cardSrc, id, isAd, portrait }, index) => (
             <article
-              aria-label={`Customer handover photo ${index + 1}`}
+              aria-label={
+                isAd
+                  ? 'GenUwin Auto (PVT) Ltd personal vehicle import advertisement'
+                  : `Customer handover photo ${index + 1}`
+              }
               className="relative aspect-[4/3] flex-none basis-[88%] snap-start overflow-hidden rounded-panel border border-white/10 bg-[#11162d] sm:basis-[58%] lg:basis-[42%]"
               data-handover-index={index}
               key={id}
             >
               <Image
-                alt={`Genuine Automobiles customer with a delivered vehicle, photo ${index + 1}`}
+                alt={
+                  isAd
+                    ? 'GenUwin Auto (PVT) Ltd personal vehicle import advertisement: Bring your dream car to Sri Lanka with ease at a significantly lower price than local car dealers'
+                    : `Genuine Automobiles customer with a delivered vehicle, photo ${index + 1}`
+                }
                 className={`${portrait ? 'object-cover' : 'object-contain'} pointer-events-none select-none object-center`}
+                fetchPriority={index > 1 ? 'low' : undefined}
                 fill
                 priority={index === 0}
-                quality={70}
+                quality={isAd ? 90 : 70}
                 sizes="(max-width: 639px) 88vw, (max-width: 1023px) 58vw, 42vw"
                 src={cardSrc}
               />

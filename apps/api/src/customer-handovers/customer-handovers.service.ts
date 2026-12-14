@@ -28,11 +28,14 @@ export class CustomerHandoversService {
     const uploaded = records
       .filter((record) => !record.hidden)
       .map((record) => ({ ...record, origin: 'uploaded' as const }));
-    const bundled = BUNDLED_CUSTOMER_HANDOVERS.filter(
-      (handover) => !hiddenSourceKeys.has(handover.sourceKey),
+    const pinnedBundled = BUNDLED_CUSTOMER_HANDOVERS.filter(
+      (handover) => handover.pinnedFirst && !hiddenSourceKeys.has(handover.sourceKey),
+    );
+    const regularBundled = BUNDLED_CUSTOMER_HANDOVERS.filter(
+      (handover) => !handover.pinnedFirst && !hiddenSourceKeys.has(handover.sourceKey),
     );
 
-    return [...uploaded, ...bundled];
+    return [...pinnedBundled, ...uploaded, ...regularBundled];
   }
 
   async create(file: Express.Multer.File) {

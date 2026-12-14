@@ -11,13 +11,25 @@ export type BundledCustomerHandover = {
   imageUrl: string;
   cardImageUrl?: string;
   portrait: boolean;
+  pinnedFirst?: boolean;
   createdAt: string;
   updatedAt: string;
 };
 
-export const BUNDLED_CUSTOMER_HANDOVERS: BundledCustomerHandover[] = Array.from(
-  { length: 41 },
-  (_, index) => {
+export const FEATURED_CUSTOMER_HANDOVER_AD: BundledCustomerHandover = {
+  _id: 'bundled-ad-1',
+  sourceKey: 'bundled-ad-1',
+  origin: 'bundled',
+  imageUrl: '/customer-handovers/handover-ad-01.webp',
+  portrait: true,
+  pinnedFirst: true,
+  createdAt: legacyTimestamp,
+  updatedAt: legacyTimestamp,
+};
+
+export const BUNDLED_CUSTOMER_HANDOVERS: BundledCustomerHandover[] = [
+  FEATURED_CUSTOMER_HANDOVER_AD,
+  ...Array.from({ length: 41 }, (_, index) => {
     const photoNumber = index + 1;
     const paddedNumber = String(photoNumber).padStart(2, '0');
     const imageUrl = `/customer-handovers/handover-${paddedNumber}.webp`;
@@ -26,7 +38,7 @@ export const BUNDLED_CUSTOMER_HANDOVERS: BundledCustomerHandover[] = Array.from(
     return {
       _id: sourceKey,
       sourceKey,
-      origin: 'bundled',
+      origin: 'bundled' as const,
       imageUrl,
       cardImageUrl: manuallyCroppedCardPhotos.has(photoNumber)
         ? `/customer-handovers/handover-${paddedNumber}-card.webp`
@@ -35,8 +47,8 @@ export const BUNDLED_CUSTOMER_HANDOVERS: BundledCustomerHandover[] = Array.from(
       createdAt: legacyTimestamp,
       updatedAt: legacyTimestamp,
     };
-  },
-);
+  }),
+];
 
 export function findBundledCustomerHandover(id: string) {
   return BUNDLED_CUSTOMER_HANDOVERS.find((handover) => handover._id === id);

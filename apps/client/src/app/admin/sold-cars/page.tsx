@@ -292,7 +292,9 @@ export default function AdminSoldCarsPage() {
                           </a>
 
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-black text-foreground">Sold car image</p>
+                            <p className="truncate text-sm font-black text-foreground">
+                              {handover._id === 'bundled-ad-1' ? 'Featured advertisement' : 'Sold car image'}
+                            </p>
                             <p className="mt-1 text-xs font-bold text-muted sm:hidden">
                               {handover.origin === 'bundled' ? 'Original gallery' : formatDate(handover.createdAt)}
                             </p>

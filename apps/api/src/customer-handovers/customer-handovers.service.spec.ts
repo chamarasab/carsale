@@ -23,9 +23,10 @@ test('lists handovers with the newest uploads first', async () => {
 
   const handovers = await service.findAll();
 
-  assert.equal(handovers.length, 42);
-  assert.deepEqual(handovers[0], { ...expected[0], origin: 'uploaded' });
-  assert.equal(handovers[1]._id, 'bundled-1');
+  assert.equal(handovers.length, 43);
+  assert.equal(handovers[0]._id, 'bundled-ad-1');
+  assert.deepEqual(handovers[1], { ...expected[0], origin: 'uploaded' });
+  assert.equal(handovers[2]._id, 'bundled-1');
   assert.equal(handovers.at(-1)?._id, 'bundled-41');
   assert.deepEqual(sort, { createdAt: -1, _id: -1 });
 });
@@ -45,7 +46,8 @@ test('keeps a deleted bundled handover hidden from the unified gallery', async (
 
   const handovers = await service.findAll();
 
-  assert.equal(handovers.length, 40);
+  assert.equal(handovers.length, 41);
+  assert.equal(handovers[0]._id, 'bundled-ad-1');
   assert.equal(handovers.some((handover) => handover._id === 'bundled-1'), false);
 });
 

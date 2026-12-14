@@ -17,7 +17,7 @@ const contentSecurityPolicy = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    qualities: [70],
+    qualities: [70, 90],
     remotePatterns: [
       {
         protocol: apiUrl.protocol === 'http:' ? 'http' : 'https',
