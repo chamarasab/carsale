@@ -16,8 +16,15 @@ const featuredHandoverAd = {
   isAd: true,
   portrait: true,
 };
+const latestHandoverPhotos = [42, 43, 44].map((photoNumber) => ({
+  cardSrc: `/customer-handovers/handover-${photoNumber}.webp`,
+  id: `bundled-${photoNumber}`,
+  isAd: false,
+  portrait: true,
+}));
 const bundledHandoverPhotos = [
   featuredHandoverAd,
+  ...latestHandoverPhotos,
   ...Array.from({ length: 41 }, (_, index) => ({
     cardSrc: manuallyCroppedCardPhotos.has(index + 1)
       ? `/customer-handovers/handover-${String(index + 1).padStart(2, '0')}-card.webp`

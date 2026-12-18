@@ -23,12 +23,40 @@ test('lists handovers with the newest uploads first', async () => {
 
   const handovers = await service.findAll();
 
-  assert.equal(handovers.length, 43);
+  assert.equal(handovers.length, 46);
   assert.equal(handovers[0]._id, 'bundled-ad-1');
   assert.deepEqual(handovers[1], { ...expected[0], origin: 'uploaded' });
-  assert.equal(handovers[2]._id, 'bundled-1');
+  assert.equal(handovers[2]._id, 'bundled-42');
+  assert.equal(handovers[3]._id, 'bundled-43');
+  assert.equal(handovers[4]._id, 'bundled-44');
+  assert.equal(handovers[5]._id, 'bundled-1');
   assert.equal(handovers.at(-1)?._id, 'bundled-41');
   assert.deepEqual(sort, { createdAt: -1, _id: -1 });
+});
+
+test('places newer dated bundled handovers ahead of older uploaded records', async () => {
+  const olderUpload = {
+    _id: new Types.ObjectId(),
+    createdAt: new Date('2026-10-15T10:00:00.000Z'),
+    imageUrl,
+  };
+  const service = new CustomerHandoversService(
+    {
+      find: () => ({
+        sort: () => ({ lean: async () => [olderUpload] }),
+      }),
+    } as never,
+    { saveImages: async () => [] } as never,
+    { deleteImages: async () => 0 } as never,
+  );
+
+  const handovers = await service.findAll();
+
+  assert.equal(handovers[0]._id, 'bundled-ad-1');
+  assert.equal(handovers[1]._id, 'bundled-42');
+  assert.equal(handovers[2]._id, 'bundled-43');
+  assert.equal(handovers[3]._id, 'bundled-44');
+  assert.deepEqual(handovers[4], { ...olderUpload, origin: 'uploaded' });
 });
 
 test('keeps a deleted bundled handover hidden from the unified gallery', async () => {
@@ -46,7 +74,7 @@ test('keeps a deleted bundled handover hidden from the unified gallery', async (
 
   const handovers = await service.findAll();
 
-  assert.equal(handovers.length, 41);
+  assert.equal(handovers.length, 44);
   assert.equal(handovers[0]._id, 'bundled-ad-1');
   assert.equal(handovers.some((handover) => handover._id === 'bundled-1'), false);
 });

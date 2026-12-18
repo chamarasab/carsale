@@ -296,7 +296,9 @@ export default function AdminSoldCarsPage() {
                               {handover._id === 'bundled-ad-1' ? 'Featured advertisement' : 'Sold car image'}
                             </p>
                             <p className="mt-1 text-xs font-bold text-muted sm:hidden">
-                              {handover.origin === 'bundled' ? 'Original gallery' : formatDate(handover.createdAt)}
+                              {handover.origin === 'bundled' && handover.createdAt === '2000-01-01T00:00:00.000Z'
+                                ? 'Original gallery'
+                                : formatDate(handover.createdAt)}
                             </p>
                             <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-black uppercase text-signal">
                               <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
@@ -304,7 +306,7 @@ export default function AdminSoldCarsPage() {
                             </span>
                           </div>
 
-                          {handover.origin === 'bundled' ? (
+                          {handover.origin === 'bundled' && handover.createdAt === '2000-01-01T00:00:00.000Z' ? (
                             <span className="hidden text-sm font-bold text-muted sm:block">Original gallery</span>
                           ) : (
                             <time className="hidden text-sm font-bold text-muted sm:block" dateTime={handover.createdAt}>

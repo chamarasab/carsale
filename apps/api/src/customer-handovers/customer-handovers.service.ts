@@ -34,8 +34,11 @@ export class CustomerHandoversService {
     const regularBundled = BUNDLED_CUSTOMER_HANDOVERS.filter(
       (handover) => !handover.pinnedFirst && !hiddenSourceKeys.has(handover.sourceKey),
     );
+    const chronologicalHandovers = [...uploaded, ...regularBundled].sort(
+      (left, right) => getHandoverSortTime(right) - getHandoverSortTime(left),
+    );
 
-    return [...pinnedBundled, ...uploaded, ...regularBundled];
+    return [...pinnedBundled, ...chronologicalHandovers];
   }
 
   async create(file: Express.Multer.File) {
@@ -75,4 +78,15 @@ export class CustomerHandoversService {
     await this.mediaService.deleteImages([handover.imageUrl]);
     return { deleted: true };
   }
+}
+
+function getHandoverSortTime(item: { _id?: unknown; createdAt?: Date | string }): number {
+  if (item.createdAt) {
+    const parsed = new Date(item.createdAt).getTime();
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  if (item._id instanceof Types.ObjectId) {
+    return item._id.getTimestamp().getTime();
+  }
+  return 0;
 }

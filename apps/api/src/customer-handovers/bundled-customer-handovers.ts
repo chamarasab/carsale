@@ -27,8 +27,39 @@ export const FEATURED_CUSTOMER_HANDOVER_AD: BundledCustomerHandover = {
   updatedAt: legacyTimestamp,
 };
 
+export const LATEST_BUNDLED_CUSTOMER_HANDOVERS: BundledCustomerHandover[] = [
+  {
+    _id: 'bundled-42',
+    sourceKey: 'bundled-42',
+    origin: 'bundled',
+    imageUrl: '/customer-handovers/handover-42.webp',
+    portrait: true,
+    createdAt: '2026-12-18T06:51:03.000Z',
+    updatedAt: '2026-12-18T06:51:03.000Z',
+  },
+  {
+    _id: 'bundled-43',
+    sourceKey: 'bundled-43',
+    origin: 'bundled',
+    imageUrl: '/customer-handovers/handover-43.webp',
+    portrait: true,
+    createdAt: '2026-12-18T06:51:02.000Z',
+    updatedAt: '2026-12-18T06:51:02.000Z',
+  },
+  {
+    _id: 'bundled-44',
+    sourceKey: 'bundled-44',
+    origin: 'bundled',
+    imageUrl: '/customer-handovers/handover-44.webp',
+    portrait: true,
+    createdAt: '2026-12-18T06:51:01.000Z',
+    updatedAt: '2026-12-18T06:51:01.000Z',
+  },
+];
+
 export const BUNDLED_CUSTOMER_HANDOVERS: BundledCustomerHandover[] = [
   FEATURED_CUSTOMER_HANDOVER_AD,
+  ...LATEST_BUNDLED_CUSTOMER_HANDOVERS,
   ...Array.from({ length: 41 }, (_, index) => {
     const photoNumber = index + 1;
     const paddedNumber = String(photoNumber).padStart(2, '0');
