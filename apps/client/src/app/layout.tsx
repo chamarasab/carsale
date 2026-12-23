@@ -32,9 +32,13 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL ?? 'https://carsale-1.onrender.com/api').origin;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link href={apiOrigin} rel="dns-prefetch" />
+        <link crossOrigin="anonymous" href={apiOrigin} rel="preconnect" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('carsale-theme');var d=t?t==='dark':false;document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`,

@@ -32,6 +32,8 @@ export function CarPhoto({ car, className = '', image = car.images[0], priority 
       <Image
         alt={car.title}
         className={`object-cover ${className}`}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
         fill
         priority={priority}
         quality={70}
