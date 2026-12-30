@@ -2,8 +2,13 @@ import { Car, CarSummary, CustomerHandover } from './types';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'https://carsale-1.onrender.com/api';
 const apiPublicUrl = apiUrl.replace(/\/api\/?$/, '');
-const PUBLIC_API_REVALIDATE_SECONDS = 30;
-const PUBLIC_API_TIMEOUT_MS = 8_000;
+const PUBLIC_API_REVALIDATE_SECONDS = 300;
+const PUBLIC_API_TIMEOUT_MS = 25_000;
+
+export type CarFetchResult =
+  | { status: 'ok'; car: Car }
+  | { status: 'not-found' }
+  | { status: 'unavailable' };
 
 function publicApiOptions(revalidate = PUBLIC_API_REVALIDATE_SECONDS): RequestInit & { next: { revalidate: number } } {
   return {
@@ -22,14 +27,24 @@ export async function getCars(): Promise<CarSummary[]> {
   }
 }
 
-export async function getCar(id: string): Promise<Car | null> {
+export async function getCarResult(id: string): Promise<CarFetchResult> {
   try {
-    const response = await fetch(`${apiUrl}/cars/${id}`, publicApiOptions(30));
-    if (!response.ok) return null;
-    return normalizeCar((await response.json()) as Car);
+    const response = await fetch(`${apiUrl}/cars/${id}`, publicApiOptions());
+    if (response.status === 404 || response.status === 400) {
+      return { status: 'not-found' };
+    }
+    if (!response.ok) {
+      return { status: 'unavailable' };
+    }
+    return { status: 'ok', car: normalizeCar((await response.json()) as Car) };
   } catch {
-    return null;
+    return { status: 'unavailable' };
   }
+}
+
+export async function getCar(id: string): Promise<Car | null> {
+  const result = await getCarResult(id);
+  return result.status === 'ok' ? result.car : null;
 }
 
 export async function getExchangeRate() {
@@ -98,5 +113,10 @@ function normalizeCar<T extends CarSummary>(car: T): T {
 }
 
 function normalizeMediaUrl(url: string) {
-  return url.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1):4000/i, apiPublicUrl);
+  const normalized = url.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1):4000/i, apiPublicUrl);
+  const gridFsMatch = normalized.match(/\/images\/gridfs\/([a-f\d]{24})\/([^/?#]+)$/i);
+  if (gridFsMatch) {
+    return `/api/media/${gridFsMatch[1]}/${gridFsMatch[2]}`;
+  }
+  return normalized;
 }

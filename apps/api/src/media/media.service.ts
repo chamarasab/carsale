@@ -81,6 +81,23 @@ export class MediaService {
     };
   }
 
+  async existingGridFsIds(urls: string[]): Promise<Set<string>> {
+    const db = this.connection.db;
+    if (!db) return new Set();
+
+    const ids = [...new Set(urls.map(gridFsImageId).filter((id): id is string => Boolean(id)))];
+    const objectIds = ids
+      .filter((id) => mongo.ObjectId.isValid(id))
+      .map((id) => new mongo.ObjectId(id));
+    if (!objectIds.length) return new Set();
+
+    const existing = await db
+      .collection('images.files')
+      .find({ _id: { $in: objectIds } }, { projection: { _id: 1 } })
+      .toArray();
+    return new Set(existing.map((file) => String(file._id)));
+  }
+
   async deleteImages(urls: string[]) {
     const ids = [...new Set(urls.map(gridFsImageId).filter((id): id is string => Boolean(id)))];
     const result = await this.deleteGridFsIds(ids);
@@ -240,11 +257,19 @@ export class MediaService {
 
   async clearAllImages(): Promise<{ deletedFiles: number; deletedChunks: number }> {
     return this.withStorageLock(async () => {
+      const db = this.connection.db;
       const filesCollection = this.connection.collection('images.files');
       const chunksCollection = this.connection.collection('images.chunks');
+      const protectedIds = db ? await this.referencedGridFsIds(db) : new Set<string>();
+      const protectedObjectIds = [...protectedIds]
+        .filter((id) => mongo.ObjectId.isValid(id))
+        .map((id) => new mongo.ObjectId(id));
+
+      const fileFilter = protectedObjectIds.length ? { _id: { $nin: protectedObjectIds } } : {};
+      const chunkFilter = protectedObjectIds.length ? { files_id: { $nin: protectedObjectIds } } : {};
       const [chunkResult, fileResult] = await Promise.all([
-        chunksCollection.deleteMany({}),
-        filesCollection.deleteMany({}),
+        chunksCollection.deleteMany(chunkFilter),
+        filesCollection.deleteMany(fileFilter),
       ]);
       return {
         deletedFiles: fileResult.deletedCount ?? 0,

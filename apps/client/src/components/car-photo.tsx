@@ -1,6 +1,7 @@
 import { CameraOff } from 'lucide-react';
 import Image from 'next/image';
 import { Car } from '@/lib/types';
+import { ResilientCarImage } from './resilient-car-image';
 
 const defaultCarImage = '/blank-car-logo.svg';
 const fallbackImages = new Set(['/jdm-hero.png', '/jdm-hero.webp', defaultCarImage]);
@@ -27,19 +28,14 @@ export function firstVehiclePhoto(images: string[]) {
 }
 
 export function CarPhoto({ car, className = '', image = car.images[0], priority = false, sizes }: CarPhotoProps) {
-  if (hasAuctionPhoto(image)) {
+  if (hasAuctionPhoto(image) && image) {
     return (
-      <Image
+      <ResilientCarImage
         alt={car.title}
-        className={`object-cover ${className}`}
-        decoding="async"
-        fetchPriority={priority ? 'high' : undefined}
-        fill
+        className={className}
         priority={priority}
-        quality={70}
         sizes={sizes}
         src={image}
-        unoptimized
       />
     );
   }

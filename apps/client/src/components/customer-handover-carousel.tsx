@@ -47,21 +47,25 @@ export function CustomerHandoverCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
+  const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
   const handoverPhotos = useMemo(() => {
-    if (handovers === undefined) return bundledHandoverPhotos;
+    const items =
+      handovers === undefined
+        ? bundledHandoverPhotos
+        : handovers.map((handover) => {
+            const cardSrc = handover.cardImageUrl ?? handover.imageUrl;
+            const isAd =
+              handover._id === featuredHandoverAd.id || cardSrc.endsWith('/handover-ad-01.webp');
+            return {
+              cardSrc,
+              id: handover._id,
+              isAd,
+              portrait: handover.portrait ?? true,
+            };
+          });
 
-    return handovers.map((handover) => {
-      const cardSrc = handover.cardImageUrl ?? handover.imageUrl;
-      const isAd =
-        handover._id === featuredHandoverAd.id || cardSrc.endsWith('/handover-ad-01.webp');
-      return {
-        cardSrc,
-        id: handover._id,
-        isAd,
-        portrait: handover.portrait ?? true,
-      };
-    });
-  }, [handovers]);
+    return items.filter((item) => !failedIds.has(item.id));
+  }, [failedIds, handovers]);
 
   const goToPhoto = useCallback((requestedIndex: number, behavior: ScrollBehavior = 'smooth') => {
     const scroller = scrollerRef.current;
@@ -204,10 +208,19 @@ export function CustomerHandoverCarousel({
                 className={`${portrait ? 'object-cover' : 'object-contain'} pointer-events-none select-none object-center`}
                 fetchPriority={index > 1 ? 'low' : undefined}
                 fill
+                onError={() => {
+                  setFailedIds((current) => {
+                    if (current.has(id)) return current;
+                    const next = new Set(current);
+                    next.add(id);
+                    return next;
+                  });
+                }}
                 priority={index === 0}
                 quality={isAd ? 90 : 70}
                 sizes="(max-width: 639px) 88vw, (max-width: 1023px) 58vw, 42vw"
                 src={cardSrc}
+                unoptimized={cardSrc.startsWith('/api/media/')}
               />
             </article>
           ))}

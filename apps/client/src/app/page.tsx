@@ -1,6 +1,7 @@
 import { ArrowRight, Calculator, FileCheck2, Ship } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { CarCard } from '@/components/car-card';
 import { CustomerHandoverCarousel } from '@/components/customer-handover-carousel';
 import { HeroSlider } from '@/components/hero-slider';
@@ -10,12 +11,9 @@ import { SiteUpdateAlert } from '@/components/site-update-alert';
 import { getCars, getCustomerHandovers } from '@/lib/api';
 import { jpy } from '@/lib/format';
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ signup?: string }>;
-}) {
-  const { signup } = await searchParams;
+export const revalidate = 300;
+
+export default async function Home() {
   const [cars, customerHandovers] = await Promise.all([
     getCars(),
     getCustomerHandovers({ throwOnError: true }).catch(() => undefined),
@@ -26,7 +24,9 @@ export default async function Home({
     <main>
       <Nav active="home" />
       <SiteUpdateAlert />
-      {signup === 'pending' ? <SignupPendingToast /> : null}
+      <Suspense fallback={null}>
+        <SignupPendingToast />
+      </Suspense>
       <CustomerHandoverCarousel handovers={customerHandovers} />
       <section className="bg-owl-gradient relative min-h-[64svh] overflow-hidden">
         <HeroSlider />

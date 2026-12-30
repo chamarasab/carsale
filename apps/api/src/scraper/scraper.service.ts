@@ -758,10 +758,8 @@ export class ScraperService implements OnModuleInit, OnModuleDestroy {
     await this.scrapeRunModel.findByIdAndUpdate(run._id, {
       $set: { phase: 'clearing previous advertisements (1-minute freeze)' },
     });
-    const [deletedCars, imageResult] = await Promise.all([
-      this.carsService.clearAllAdvertisements(),
-      this.mediaService.clearAllImages(),
-    ]);
+    const deletedCars = await this.carsService.clearAllAdvertisements();
+    const imageResult = await this.mediaService.clearAllImages();
     this.logger.log(
       `[PRE-SCRAPE RESET] run=${run.id} deletedCars=${deletedCars} deletedFiles=${imageResult.deletedFiles} deletedChunks=${imageResult.deletedChunks} freezeMs=${freezeMs}`,
     );

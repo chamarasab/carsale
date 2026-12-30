@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { MediaService } from '../media/media.service';
+import { gridFsImageId, MediaService } from '../media/media.service';
 import { UploadsService } from '../uploads/uploads.service';
 import {
   BUNDLED_CUSTOMER_HANDOVERS,
@@ -25,9 +25,21 @@ export class CustomerHandoversService {
         .filter((record) => record.hidden && record.sourceKey)
         .map((record) => record.sourceKey as string),
     );
-    const uploaded = records
+    const visibleUploaded = records
       .filter((record) => !record.hidden)
       .map((record) => ({ ...record, origin: 'uploaded' as const }));
+    const uploadedGridFsUrls = visibleUploaded
+      .map((record) => record.imageUrl)
+      .filter((url): url is string => typeof url === 'string' && Boolean(gridFsImageId(url)));
+    const existingGridFsIds =
+      uploadedGridFsUrls.length && typeof this.mediaService.existingGridFsIds === 'function'
+        ? await this.mediaService.existingGridFsIds(uploadedGridFsUrls)
+        : null;
+    const uploaded = visibleUploaded.filter((record) => {
+      const imageId = typeof record.imageUrl === 'string' ? gridFsImageId(record.imageUrl) : undefined;
+      if (!imageId || !existingGridFsIds) return true;
+      return existingGridFsIds.has(imageId);
+    });
     const pinnedBundled = BUNDLED_CUSTOMER_HANDOVERS.filter(
       (handover) => handover.pinnedFirst && !hiddenSourceKeys.has(handover.sourceKey),
     );

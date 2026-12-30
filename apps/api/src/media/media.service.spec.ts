@@ -70,17 +70,39 @@ function createMediaHarness({
         };
       }
       if (name === 'images.chunks') {
-        return {};
+        return {
+          deleteMany: async (filter: { files_id?: { $nin?: mongo.ObjectId[] } } = {}) => {
+            const excluded = new Set((filter.files_id?.$nin ?? []).map(String));
+            const deletedCount = files.filter((file) => !excluded.has(String(file._id))).length;
+            return { deletedCount };
+          },
+        };
       }
       if (name === 'images.files') {
         return {
-          find: (filter: { uploadDate?: { $lt?: Date } } = {}) => ({
+          find: (filter: { uploadDate?: { $lt?: Date }; _id?: { $in?: mongo.ObjectId[] } } = {}) => ({
             toArray: async () =>
               files.filter((file) => {
+                if (filter._id?.$in) {
+                  const allowed = new Set(filter._id.$in.map(String));
+                  if (!allowed.has(String(file._id))) return false;
+                }
                 const cutoff = filter.uploadDate?.$lt;
                 return cutoff ? file.uploadDate < cutoff : true;
               }),
           }),
+          deleteMany: async (filter: { _id?: { $nin?: mongo.ObjectId[] } } = {}) => {
+            const excluded = new Set((filter._id?.$nin ?? []).map(String));
+            let deletedCount = 0;
+            for (let index = files.length - 1; index >= 0; index -= 1) {
+              if (!excluded.has(String(files[index]._id))) {
+                deletedFileIds.push(String(files[index]._id));
+                files.splice(index, 1);
+                deletedCount += 1;
+              }
+            }
+            return { deletedCount };
+          },
         };
       }
       throw new Error(`Unexpected collection ${name}`);
@@ -88,7 +110,7 @@ function createMediaHarness({
   };
 
   const service = new MediaService(
-    { db } as never,
+    { db, collection: db.collection } as never,
     {
       get: (key: string) => (key === 'IMAGE_STORAGE_MAX_BYTES' ? String(maxBytes) : undefined),
     } as never,
@@ -226,4 +248,35 @@ test('serializes concurrent uploads so image chunks never exceed the budget', as
   ]);
 
   assert.ok(files.reduce((sum, file) => sum + file.length, 0) <= 500);
+});
+
+test('clearAllImages preserves GridFS images referenced by customer handovers', async () => {
+  const carImg = new mongo.ObjectId();
+  const handoverImg = new mongo.ObjectId();
+  const { service, files, deletedFileIds } = createMediaHarness({
+    cars: [],
+    handovers: [{ imageUrl: gridUrl(handoverImg) }],
+    files: [
+      { _id: carImg, length: 200, uploadDate: new Date('2026-11-10T00:00:00Z') },
+      { _id: handoverImg, length: 150, uploadDate: new Date('2026-11-10T00:00:00Z') },
+    ],
+  });
+
+  const result = await service.clearAllImages();
+
+  assert.equal(result.deletedFiles, 1);
+  assert.deepEqual(deletedFileIds, [String(carImg)]);
+  assert.deepEqual(files.map((file) => String(file._id)), [String(handoverImg)]);
+});
+
+test('existingGridFsIds returns only ids present in images.files', async () => {
+  const presentId = new mongo.ObjectId();
+  const missingId = new mongo.ObjectId();
+  const { service } = createMediaHarness({
+    files: [{ _id: presentId, length: 100, uploadDate: new Date('2026-11-10T00:00:00Z') }],
+  });
+
+  const existing = await service.existingGridFsIds([gridUrl(presentId), gridUrl(missingId)]);
+
+  assert.deepEqual([...existing], [String(presentId)]);
 });

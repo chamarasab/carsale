@@ -1,24 +1,36 @@
 import { ArrowLeft, CalendarDays, Check, ExternalLink, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { CarImageGallery } from '@/components/car-image-gallery';
+import { CarWakeupRetry } from '@/components/car-wakeup-retry';
 import { InquiryForm } from '@/components/inquiry-form';
 import { Nav } from '@/components/nav';
 import { VehicleWhatsAppFab } from '@/components/whatsapp-fab';
-import { getCar, getExchangeRate } from '@/lib/api';
+import { getCarResult, getExchangeRate } from '@/lib/api';
 import { auctionGradeDescription } from '@/lib/auction-grades';
 import { jpy, lkr } from '@/lib/format';
 import { inventoryMarket } from '@/lib/inventory-market';
+
+export const revalidate = 300;
 
 const showLandedCostCards = process.env.SHOW_LANDED_COST_CARDS === 'true';
 
 export default async function CarDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [car, liveExchangeRate] = await Promise.all([
-    getCar(id),
+  const [carResult, liveExchangeRate] = await Promise.all([
+    getCarResult(id),
     showLandedCostCards ? getExchangeRate() : Promise.resolve(null),
   ]);
 
-  if (!car) {
+  if (carResult.status === 'unavailable') {
+    return (
+      <main>
+        <Nav />
+        <CarWakeupRetry carId={id} />
+      </main>
+    );
+  }
+
+  if (carResult.status === 'not-found') {
     return (
       <main>
         <Nav />
@@ -31,6 +43,8 @@ export default async function CarDetail({ params }: { params: Promise<{ id: stri
       </main>
     );
   }
+
+  const car = carResult.car;
 
   const carMarket = inventoryMarket(car);
   const auctionExpired = carMarket === 'japan' && isPastAuctionDate(car.auctionDate);

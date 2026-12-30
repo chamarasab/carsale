@@ -1,25 +1,29 @@
 'use client';
 
 import { CheckCircle2, X } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export function SignupPendingToast() {
   const router = useRouter();
-  const [visible, setVisible] = useState(true);
+  const searchParams = useSearchParams();
+  const isPending = searchParams.get('signup') === 'pending';
+  const [dismissed, setDismissed] = useState(false);
+  const visible = isPending && !dismissed;
 
   useEffect(() => {
+    if (!visible) return;
     const timer = window.setTimeout(() => {
-      setVisible(false);
+      setDismissed(true);
       router.replace('/', { scroll: false });
     }, 7000);
     return () => window.clearTimeout(timer);
-  }, [router]);
+  }, [router, visible]);
 
   if (!visible) return null;
 
   function close() {
-    setVisible(false);
+    setDismissed(true);
     router.replace('/', { scroll: false });
   }
 

@@ -79,6 +79,35 @@ test('keeps a deleted bundled handover hidden from the unified gallery', async (
   assert.equal(handovers.some((handover) => handover._id === 'bundled-1'), false);
 });
 
+test('skips uploaded handovers whose GridFS image is missing', async () => {
+  const existingId = new Types.ObjectId().toHexString();
+  const missingId = new Types.ObjectId().toHexString();
+  const existingUrl = `https://example.com/images/gridfs/${existingId}/ok.webp`;
+  const missingUrl = `https://example.com/images/gridfs/${missingId}/gone.webp`;
+  const service = new CustomerHandoversService(
+    {
+      find: () => ({
+        sort: () => ({
+          lean: async () => [
+            { _id: new Types.ObjectId(), imageUrl: existingUrl },
+            { _id: new Types.ObjectId(), imageUrl: missingUrl },
+          ],
+        }),
+      }),
+    } as never,
+    { saveImages: async () => [] } as never,
+    {
+      deleteImages: async () => 0,
+      existingGridFsIds: async () => new Set([existingId]),
+    } as never,
+  );
+
+  const handovers = await service.findAll();
+
+  assert.equal(handovers.some((handover) => handover.imageUrl === existingUrl), true);
+  assert.equal(handovers.some((handover) => handover.imageUrl === missingUrl), false);
+});
+
 test('stores a handover after its optimized image is uploaded', async () => {
   let saved: Record<string, unknown> | undefined;
   const service = new CustomerHandoversService(
