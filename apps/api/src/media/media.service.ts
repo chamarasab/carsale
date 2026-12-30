@@ -238,6 +238,21 @@ export class MediaService {
     );
   }
 
+  async clearAllImages(): Promise<{ deletedFiles: number; deletedChunks: number }> {
+    return this.withStorageLock(async () => {
+      const filesCollection = this.connection.collection('images.files');
+      const chunksCollection = this.connection.collection('images.chunks');
+      const [chunkResult, fileResult] = await Promise.all([
+        chunksCollection.deleteMany({}),
+        filesCollection.deleteMany({}),
+      ]);
+      return {
+        deletedFiles: fileResult.deletedCount ?? 0,
+        deletedChunks: chunkResult.deletedCount ?? 0,
+      };
+    });
+  }
+
   private async deleteGridFsIds(ids: string[]) {
     let deletedImages = 0;
     let deletedBytes = 0;

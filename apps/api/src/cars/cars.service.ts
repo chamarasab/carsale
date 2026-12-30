@@ -39,6 +39,11 @@ export class CarsService {
     private readonly websiteValuesService: WebsiteValuesService,
   ) {}
 
+  async clearAllAdvertisements(): Promise<number> {
+    const result = await this.carModel.deleteMany({});
+    return result.deletedCount ?? 0;
+  }
+
   async findAll(query: FindCarsQueryDto) {
     const filter: FilterQuery<Car> = { published: true, auctionGrade: { $in: AUCTION_GRADES } };
 

@@ -5,7 +5,11 @@ import { CarsModule } from '../cars/cars.module';
 import { MediaModule } from '../media/media.module';
 import { SettingsModule } from '../settings/settings.module';
 import { WebsiteValuesModule } from '../website-values/website-values.module';
-import { ScraperController, ScraperInternalController } from './scraper.controller';
+import {
+  ScraperController,
+  ScraperInternalController,
+  ScraperPublicController,
+} from './scraper.controller';
 import { ScrapeRun, ScrapeRunSchema } from './scrape-run.schema';
 import { ScraperService } from './scraper.service';
 
@@ -18,7 +22,7 @@ import { ScraperService } from './scraper.service';
     WebsiteValuesModule,
     MongooseModule.forFeature([{ name: ScrapeRun.name, schema: ScrapeRunSchema }]),
   ],
-  controllers: [ScraperController, ScraperInternalController],
+  controllers: [ScraperPublicController, ScraperController, ScraperInternalController],
   providers: [ScraperService],
   exports: [ScraperService],
 })

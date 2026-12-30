@@ -95,6 +95,16 @@ class AutomarketImportDto {
   allUpcoming?: boolean;
 }
 
+@Controller('scraper')
+export class ScraperPublicController {
+  constructor(private readonly scraperService: ScraperService) {}
+
+  @Get('public-status')
+  publicStatus() {
+    return this.scraperService.getPublicSiteStatus();
+  }
+}
+
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('ADMIN')
 @Controller('scraper')

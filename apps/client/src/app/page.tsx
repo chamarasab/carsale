@@ -6,6 +6,7 @@ import { CustomerHandoverCarousel } from '@/components/customer-handover-carouse
 import { HeroSlider } from '@/components/hero-slider';
 import { Nav } from '@/components/nav';
 import { SignupPendingToast } from '@/components/signup-pending-toast';
+import { SiteUpdateAlert } from '@/components/site-update-alert';
 import { getCars, getCustomerHandovers } from '@/lib/api';
 import { jpy } from '@/lib/format';
 
@@ -24,6 +25,7 @@ export default async function Home({
   return (
     <main>
       <Nav active="home" />
+      <SiteUpdateAlert />
       {signup === 'pending' ? <SignupPendingToast /> : null}
       <CustomerHandoverCarousel handovers={customerHandovers} />
       <section className="bg-owl-gradient relative min-h-[64svh] overflow-hidden">

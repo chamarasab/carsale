@@ -380,6 +380,17 @@ export class ScraperService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  async getPublicSiteStatus() {
+    const running =
+      this.isBatchRunning
+      || this.isAutomarketRunning
+      || Boolean(await this.scrapeRunModel.exists({ status: 'running' }));
+    return {
+      updating: running,
+      message: running ? 'Site update is ongoing. Please check back in 5 minutes.' : '',
+    };
+  }
+
   async startAutomarketBatch(trigger: ScrapeRunTrigger) {
     if (
       trigger === 'scheduled'
@@ -604,6 +615,7 @@ export class ScraperService implements OnModuleInit, OnModuleDestroy {
     const jobs: ScrapeJobResult[] = [];
     const errors: string[] = [];
     this.logger.log(`[AUTOMARKET BATCH START] run=${run.id} trigger=${run.trigger}`);
+    await this.clearAllAdvertisementsBeforeScrape(run);
     await this.runStorageMaintenance();
     let client = await this.createAutomarketClient();
     const jobDelayMs = Math.max(
@@ -735,6 +747,26 @@ export class ScraperService implements OnModuleInit, OnModuleDestroy {
         `SCRAPER_JOBS_JSON is invalid; using default A-Automarket jobs: ${errorDetail(error)}`,
       );
       return DEFAULT_AUTOMARKET_JOBS;
+    }
+  }
+
+  private async clearAllAdvertisementsBeforeScrape(run: ScrapeRunDocument) {
+    const freezeMs = Math.max(
+      0,
+      this.config.get<number>('SCRAPER_PRE_RUN_FREEZE_MS') ?? 60_000,
+    );
+    await this.scrapeRunModel.findByIdAndUpdate(run._id, {
+      $set: { phase: 'clearing previous advertisements (1-minute freeze)' },
+    });
+    const [deletedCars, imageResult] = await Promise.all([
+      this.carsService.clearAllAdvertisements(),
+      this.mediaService.clearAllImages(),
+    ]);
+    this.logger.log(
+      `[PRE-SCRAPE RESET] run=${run.id} deletedCars=${deletedCars} deletedFiles=${imageResult.deletedFiles} deletedChunks=${imageResult.deletedChunks} freezeMs=${freezeMs}`,
+    );
+    if (freezeMs > 0) {
+      await delay(freezeMs);
     }
   }
 
