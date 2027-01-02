@@ -2,7 +2,7 @@ name: Scheduled scraper wake-up
 
 on:
   schedule:
-    - cron: "7 */6 * * *"
+    - cron: "30 20 * * *"
   workflow_dispatch:
 
 permissions:

@@ -104,7 +104,7 @@ const DEFAULT_BATCH_JOB_DELAY_MS = 2_000;
 const DEFAULT_BATCH_JOB_RETRY_DELAY_MS = 5_000;
 const DEFAULT_LOGIN_RETRY_DELAY_MS = 15_000;
 const DEFAULT_LOGIN_ATTEMPTS = 3;
-const DEFAULT_SCRAPER_INTERVAL_MS = 6 * 60 * 60 * 1_000;
+const DEFAULT_SCRAPER_INTERVAL_MS = 24 * 60 * 60 * 1_000;
 const DEFAULT_SCHEDULER_INITIAL_DELAY_MS = 15_000;
 const DEFAULT_SCHEDULER_POLL_MS = 5 * 60 * 1_000;
 const DEFAULT_STORAGE_MAINTENANCE_INTERVAL_MS = 60 * 60 * 1_000;
@@ -341,7 +341,7 @@ export class ScraperService implements OnModuleInit, OnModuleDestroy {
       sourceUrl: AUTOMARKET_BASE_URL,
       enabled: this.scraperBotEnabled(),
       running,
-      schedule: this.config.get<string>('SCRAPER_SCHEDULE_LABEL', 'Every 6 hours'),
+      schedule: this.config.get<string>('SCRAPER_SCHEDULE_LABEL', 'Daily at 02:00 AM (Sri Lanka)'),
       scheduler: {
         inProcessEnabled: this.inProcessSchedulerEnabled(),
         intervalMs,

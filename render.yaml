@@ -50,7 +50,7 @@ services:
       - key: SCRAPER_SCHEDULER_POLL_MS
         value: "300000"
       - key: SCRAPER_SCHEDULE_LABEL
-        value: A-Automarket every 6 hours with catch-up
+        value: Daily at 02:00 AM Sri Lanka time (20:30 UTC)
       - key: STORAGE_MAINTENANCE_INTERVAL_MS
         value: "3600000"
       - key: IMAGE_STORAGE_MAX_BYTES
@@ -77,7 +77,7 @@ services:
     name: carsale-jpcenter-scraper
     runtime: node
     plan: starter
-    schedule: "0 */6 * * *"
+    schedule: "30 20 * * *"
     buildCommand: npm install
     startCommand: npm run scraper:run
     envVars:
