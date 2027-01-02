@@ -192,21 +192,18 @@ const AUTOMARKET_MAKER_IDS: Record<string, string> = {
 export const DEFAULT_AUTOMARKET_JOBS: AutomarketBatchJob[] = [
   { maker: 'Toyota', model: 'Raize', yearFrom: 2024, listSize: 7 },
   { maker: 'Toyota', model: 'Roomy', yearFrom: 2024, listSize: 7 },
+  { maker: 'Toyota', model: 'Yaris', yearFrom: 2024, listSize: 6 },
   { maker: 'Honda', model: 'Vezel', yearFrom: 2024, listSize: 7 },
   { maker: 'Honda', model: 'N BOX', yearFrom: 2024, listSize: 6 },
   { maker: 'Suzuki', model: 'Wagon R', yearFrom: 2024, listSize: 6 },
   { maker: 'Suzuki', model: 'Spacia', yearFrom: 2024, listSize: 5 },
   { maker: 'Daihatsu', model: 'Taft', yearFrom: 2024, listSize: 5 },
   { maker: 'Daihatsu', model: 'Rocky', yearFrom: 2024, listSize: 5 },
-  { maker: 'Daihatsu', model: 'Thor', yearFrom: 2024, listSize: 2 },
-  { maker: 'Mercedes Benz', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'BMW', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'Audi', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'Land Rover', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'Volkswagen', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'Volvo', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'Mini', model: '', yearFrom: 2024, listSize: 10 },
-  { maker: 'Porsche', model: '', yearFrom: 2024, listSize: 10 },
+  { maker: 'Daihatsu', model: 'Thor', yearFrom: 2024, listSize: 3 },
+  { maker: 'Nissan', model: '', yearFrom: 2024, listSize: 6 },
+  { maker: 'Mazda', model: '', yearFrom: 2024, listSize: 5 },
+  { maker: 'Subaru', model: '', yearFrom: 2024, listSize: 4 },
+  { maker: 'Mitsubishi', model: '', yearFrom: 2024, listSize: 4 },
 ];
 
 export function parseAutomarketBatchJobs(configured?: string): AutomarketBatchJob[] {

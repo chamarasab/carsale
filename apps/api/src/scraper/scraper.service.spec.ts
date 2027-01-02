@@ -177,12 +177,12 @@ test('treats a missing or invalid scheduled run as immediately due', () => {
   assert.equal(isScheduledScrapeDue({ startedAt: 'not-a-date' }), true);
 });
 
-test('uses A-Automarket searches for the scheduled batch', () => {
-  assert.equal(DEFAULT_AUTOMARKET_JOBS.length, 17);
+test('uses JDM-only A-Automarket searches for the scheduled batch', () => {
+  const jdmMakers = new Set(['Toyota', 'Honda', 'Suzuki', 'Daihatsu', 'Nissan', 'Mazda', 'Subaru', 'Mitsubishi']);
+  assert.equal(DEFAULT_AUTOMARKET_JOBS.length, 14);
   assert.ok(DEFAULT_AUTOMARKET_JOBS.every((job) => job.yearFrom === 2024));
   assert.ok(DEFAULT_AUTOMARKET_JOBS.every((job) => (job.listSize ?? 0) >= 1 && (job.listSize ?? 0) <= 10));
-  assert.ok(DEFAULT_AUTOMARKET_JOBS.some((job) => job.maker === 'Mercedes Benz' && job.model === ''));
-  assert.ok(DEFAULT_AUTOMARKET_JOBS.some((job) => job.maker === 'Land Rover' && job.model === ''));
+  assert.ok(DEFAULT_AUTOMARKET_JOBS.every((job) => jdmMakers.has(job.maker)));
 });
 
 test('preserves manufacturer acronyms for imported-market cars', () => {

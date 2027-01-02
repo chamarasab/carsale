@@ -44,7 +44,7 @@ services:
       - key: SCRAPER_IN_PROCESS_SCHEDULER_ENABLED
         value: "true"
       - key: SCRAPER_INTERVAL_MS
-        value: "21600000"
+        value: "86400000"
       - key: SCRAPER_SCHEDULER_INITIAL_DELAY_MS
         value: "15000"
       - key: SCRAPER_SCHEDULER_POLL_MS
